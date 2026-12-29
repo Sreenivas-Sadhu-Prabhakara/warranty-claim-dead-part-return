@@ -2,6 +2,7 @@ package reconcile
 
 import (
 	"sort"
+	"strconv"
 )
 
 // This file is the whole of the reconciliation. Nothing here is stored; every
@@ -142,6 +143,7 @@ func (l *Ledger) Replay(asOf Date) ([]Reconciliation, Summary) {
 	settledSum := map[string]Money{}
 	lastSettleIdx := map[string]int{}
 	loggedKey := map[string]bool{}
+	loggedCount := map[string]int{}
 
 	get := func(raw string) *Reconciliation {
 		key := NormaliseKey(raw)
@@ -175,6 +177,7 @@ func (l *Ledger) Replay(asOf Date) ([]Reconciliation, Summary) {
 		switch e.Type {
 		case JobLogged:
 			loggedKey[key] = true
+			loggedCount[key]++
 			r.OEM, r.Model, r.Serial, r.Defect = e.OEM, e.Model, e.Serial, e.Defect
 			r.Currency, r.TaxRegime, r.RepairedOn = e.Currency, e.TaxRegime, e.RepairedOn
 			r.Labour, r.Parts = e.Labour, e.Parts
@@ -215,6 +218,7 @@ func (l *Ledger) Replay(asOf Date) ([]Reconciliation, Summary) {
 		r := byKey[key]
 		r.Settled = settledSum[key]
 		finalise(r, loggedKey[key], ageing, asOf)
+		reLogFlag(r, loggedCount[key])
 		r.OnList = r.OnWorklist()
 		out = append(out, *r)
 	}
@@ -387,6 +391,24 @@ func creditNoteFlags(r *Reconciliation) {
 		r.Flags = append(r.Flags, Flag{LevelInfo,
 			"Consider issuing a GST credit note to the OEM for the unrecovered taxable value before the 30 November limit, so you do not pay GST on money you never received.",
 			"CGST s.34(2)"})
+	}
+}
+
+// reLogFlag surfaces a job logged more than once WITHOUT the correction
+// (supersede) path. Only the latest job-logged entry's figures are counted and
+// the earlier ones are silently discarded, so an accidental re-log would
+// understate the claimed amount and the money at risk — exactly the silent
+// erosion this tool exists to catch. A real correction supersedes the original
+// and is skipped from this count, so it never trips this flag.
+func reLogFlag(r *Reconciliation, logged int) {
+	if logged <= 1 {
+		return
+	}
+	r.Flags = append(r.Flags, Flag{LevelWarn,
+		"This job was logged " + strconv.Itoa(logged) + " times without using Correct, so only the latest repair's figures are counted and the earlier ones are discarded — the claimed amount shown here may be wrong. If one log was meant to replace another, re-enter the change with Correct; if it is a duplicate, the figures need checking.",
+		"data consistency"})
+	if r.Severity < 55 {
+		r.Severity = 55
 	}
 }
 

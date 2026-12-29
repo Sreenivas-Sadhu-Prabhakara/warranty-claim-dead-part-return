@@ -250,6 +250,45 @@ func TestSettlementWithoutJob(t *testing.T) {
 	}
 }
 
+// A job logged twice WITHOUT the Correct (supersede) path silently keeps only
+// the latest figures and discards the earlier ones, understating the claim and
+// the money at risk. That silent overwrite must be surfaced, not hidden.
+func TestReLoggedJobSurfaces(t *testing.T) {
+	l := newT(t)
+	// Same reference logged twice as two independent job-logged entries (a stray
+	// re-log, not a correction): first claims 5000.00, then 3000.00 by mistake.
+	job(t, l, "WJ-DUP", 500000, 0, false)
+	job(t, l, "WJ-DUP", 300000, 0, false)
+	mustAppend(t, l, Entry{Type: Settlement, JobRef: "WJ-DUP", Result: ResultShort,
+		SettledAmount: 200000, SettledOn: MustParseDate("2026-07-01")})
+	rows, _ := l.Replay(MustParseDate("2026-07-10"))
+	if len(rows) != 1 {
+		t.Fatalf("a re-logged job should still be one job, got %d", len(rows))
+	}
+	r := find(rows, "WJ-DUP")
+	if !hasFlag(r, LevelWarn, "logged 2 times") {
+		t.Errorf("a job logged twice without Correct must warn loudly; flags: %+v", r.Flags)
+	}
+	if !r.OnWorklist() {
+		t.Error("a re-logged job must stay on the worklist to be resolved")
+	}
+
+	// A legitimate correction (supersede) must NOT trip the flag.
+	l2 := newT(t)
+	first := mustAppend(t, l2, jobEntry("WJ-OK", 500000, 0))
+	corr := jobEntry("WJ-OK", 300000, 0)
+	corr.Supersedes = &first.Index
+	mustAppend(t, l2, corr)
+	rows2, _ := l2.Replay(MustParseDate("2026-07-10"))
+	r2 := find(rows2, "WJ-OK")
+	if hasFlag(r2, LevelWarn, "logged") {
+		t.Error("a proper correction (supersede) must not be flagged as a stray re-log")
+	}
+	if r2.Claimed != 300000 {
+		t.Errorf("a correction should leave the latest figure, got claimed %d", r2.Claimed)
+	}
+}
+
 // Totals are kept per currency; rupees and pesos are never added together.
 func TestTotalsPerCurrency(t *testing.T) {
 	l := newT(t)
