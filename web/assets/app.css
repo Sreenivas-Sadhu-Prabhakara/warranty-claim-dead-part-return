@@ -1,0 +1,147 @@
+/* Warranty Claim & Dead-Part Return Reconciler — the components the shared kit
+   does not carry: status chips, the money summary strip, the worklist cards,
+   the ledger list and the verdict panel. Everything is built from the kit's own
+   tokens so light and dark both work without a second set of colours. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel > p.hint, .panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 74ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+.siteline { display: grid; grid-template-columns: 220px; gap: 14px; align-items: end; margin: 22px 0 0; }
+.siteline .field { margin: 0; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.counts .c { flex: 1 1 104px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); } .counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); } .counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); } .counts .c.green .n { color: var(--ok); }
+
+.totalline { font-size: .9rem; color: var(--ink-2); margin: 2px 0; font-variant-numeric: tabular-nums; }
+.totalline .atrisk { color: var(--bad); font-weight: 600; }
+
+/* status chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+
+/* basis chips (the rule behind a flag) */
+.basis { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: 2px 7px;
+  border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-3); }
+.basis.statute { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); }
+.basis.convention { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+
+/* worklist cards (reuse the step look) */
+.step { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 14px 16px; margin: 12px 0; border-left: 3px solid var(--line-2); }
+.step.ok { border-left-color: var(--ok); }
+.step.late { border-left-color: var(--bad); }
+.step .head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.step .head .name { font-weight: 700; }
+.step .head .order { font-size: .82rem; color: var(--ink-3); }
+.step dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px 16px; margin: 12px 0 0; }
+.step dl div { min-width: 0; }
+.step dt { font-size: .7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.step dd { margin: 1px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.step dd.late { color: var(--bad); font-weight: 700; }
+.step dd.soon { color: var(--warn); font-weight: 700; }
+
+/* flag list */
+.reasons { list-style: none; padding: 0; margin: 12px 0 0; }
+.reasons li { font-size: .88rem; color: var(--ink-2); padding: 9px 0; border-top: 1px solid var(--line); }
+.reasons li.lv-red { border-top-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
+.reasons li.lv-amber { border-top-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+.reasons li .what { display: block; color: var(--ink); }
+.reasons li.lv-red .what { color: var(--bad); }
+.reasons li .where { display: block; margin-top: 5px; }
+
+/* verdict panel (ledger verify) */
+.verdict { border-radius: var(--radius); border: 1px solid var(--line); padding: 18px 20px; margin: 12px 0 16px; }
+.verdict.yes { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+.verdict.no { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.verdict .k { font-size: .76rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; margin: 0; }
+.verdict .v { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 4px; }
+.verdict.yes .v { color: var(--ok); } .verdict.no .v { color: var(--bad); }
+.verdict .sub { font-size: .9rem; color: var(--ink-2); margin: 0; }
+
+/* all-jobs table */
+.tablewrap { overflow-x: auto; }
+table.board { min-width: 720px; }
+table.board td.mono { font-family: var(--mono); font-size: .8rem; }
+table.board td.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.board td.neg { color: var(--bad); font-weight: 600; }
+table.board td.auth { font-size: .85rem; color: var(--ink-2); }
+table.board td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.board tr.gone td { background: color-mix(in srgb, var(--bad) 6%, transparent); }
+
+/* ledger list */
+.entry { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 12px 14px; margin: 10px 0; border-left: 3px solid var(--tool); }
+.entry.superseded { opacity: .6; border-left-color: var(--line-2); }
+.entry.superseded .edetail { text-decoration: line-through; }
+.ehead { display: flex; gap: 9px; flex-wrap: wrap; align-items: baseline; }
+.ehead .eidx { font-family: var(--mono); font-size: .74rem; color: var(--ink-3); }
+.ehead .etype { font-weight: 700; font-size: .9rem; }
+.ehead .ejob { font-family: var(--mono); font-size: .8rem; color: var(--ink-2); }
+.edetail { margin: 6px 0 0; font-size: .86rem; color: var(--ink-2); }
+.efoot { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.efoot .ehash { font-family: var(--mono); font-size: .72rem; color: var(--ink-3); }
+.efoot button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 10px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); margin-left: auto; }
+.efoot button:hover { color: var(--ink); border-color: var(--ink-3); }
+
+.toggles { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0 0 14px; }
+.toggles label { display: flex; gap: 9px; align-items: baseline; font-size: .87rem; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--surface-2); cursor: pointer; }
+
+.evgroup { margin: 4px 0; }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+#data-file-full { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (max-width: 620px) {
+  .row2, .row3, .siteline { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  #data-file { display: none; }
+  .step dl { grid-template-columns: 1fr 1fr; }
+
+  /* A table on a phone: stack each row as label/value pairs so nothing is cut
+     mid-digit or pushed off the right edge (a scrolling box hides that). */
+  table.board { min-width: 0; }
+  table.board thead { position: absolute; left: -9999px; }
+  table.board tr { display: block; border: 1px solid var(--line); border-radius: var(--radius);
+    margin: 10px 0; padding: 6px 10px; background: var(--surface); }
+  table.board td { display: flex; justify-content: space-between; gap: 12px; text-align: right;
+    border: none; border-bottom: 1px solid var(--line); padding: 7px 0; }
+  table.board tr td:last-child { border-bottom: none; }
+  table.board td::before { content: attr(data-label); font-size: .72rem; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: .04em; text-align: left; }
+  table.board td.num { text-align: right; }
+}
+
+@media print {
+  .tabs, .flash, .siteline, .btnrow, .toggles, .themer { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .step, .entry { break-inside: avoid; }
+  .hero .lede, .hero .who { display: none; }
+  .panel p.hint { display: none; }
+}

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Warranty Claim &amp; Dead-Part Return Reconciler · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Warranty Reconciler <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your ledger is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Field service · appliance, electronics &amp; HVAC · India and the Philippines</p>
+    <h1>Warranty claim and dead-part return reconciler</h1>
+    <p class="lede">You front the labour and parts on in-warranty jobs and wait months for the OEM to pay. Some claims come back short, some are rejected, some are never answered — and the defective parts you owe the distributor go untracked. This logs every job, matches each OEM settlement and credit note against what you claimed, and puts the money you still have to chase on one worklist.</p>
+    <div class="who">
+      <span class="pill">Authorized service centres doing OEM in-warranty repairs</span>
+      <span class="pill reg">CGST s.34 credit notes · OEM warranty RMA</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today; ageing and GST limits are judged on this day</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="worklist" aria-pressed="true">Recovery worklist</button>
+    <button type="button" data-tab="jobs" aria-pressed="false">All jobs</button>
+    <button type="button" data-tab="repair" aria-pressed="false">Log a repair</button>
+    <button type="button" data-tab="event" aria-pressed="false">Record an event</button>
+    <button type="button" data-tab="ledger" aria-pressed="false">The ledger</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── recovery worklist ───────── -->
+  <section class="card panel" id="panel-worklist">
+    <h2>Money to chase, worst first</h2>
+    <div class="counts" id="summary-counts"></div>
+    <div id="totals"></div>
+    <p class="note" id="worklist-reads">This list is only as complete as what you have logged. A repair you never entered, or a settlement you never recorded, cannot appear here — an empty list means "nothing outstanding in this ledger", not "nothing outstanding". Unclaimed and unanswered jobs are kept on the list for exactly that reason.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="worklist-export" href="api/worklist.csv" download="warranty-worklist.csv">Download the worklist</a>
+      <button class="btn ghost" type="button" id="worklist-print">Print it</button>
+    </div>
+    <div id="worklist-body"></div>
+    <p class="empty" id="worklist-empty" hidden></p>
+  </section>
+
+  <!-- ───────── all jobs ───────── -->
+  <section class="card panel" id="panel-jobs" hidden>
+    <h2>Every job on the ledger</h2>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown board" id="jobs-table">
+        <thead>
+          <tr>
+            <th>Status</th><th>Job</th><th>OEM</th><th class="num">Claimed</th>
+            <th class="num">Settled</th><th class="num">At risk</th><th>Core</th><th>Claim ID</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="jobs-empty" hidden>No jobs on the ledger yet. Start with <strong>Log a repair</strong>.</p>
+    <p class="note">At risk is the money still to recover: the whole claim for an unclaimed, unanswered or rejected job, and the shortfall on a short-paid one. A settled job shows zero but can still be on the worklist if its defective core has not been returned.</p>
+  </section>
+
+  <!-- ───────── log a repair ───────── -->
+  <section class="card panel" id="panel-repair" hidden>
+    <h2 id="repair-heading">Log an in-warranty repair</h2>
+    <p class="hint">One entry per repair you did under warranty, with what you are claiming from the OEM. Amounts are your claim (labour and parts), in whole currency units — type 1,500 or 1,500.00. This is written to an append-only ledger; to change it later, use the ledger's Correct button, which records a visible correction rather than editing history.</p>
+    <form id="repair-form" autocomplete="off">
+      <input type="hidden" id="r-supersedes" value="">
+      <div class="row2">
+        <div class="field">
+          <label for="r-jobref">Your job / repair order number</label>
+          <div class="inp"><input type="text" id="r-jobref" required placeholder="WJ-2026-0412"></div>
+        </div>
+        <div class="field">
+          <label for="r-oem">OEM / brand</label>
+          <div class="inp"><input type="text" id="r-oem" placeholder="Voltas"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-model">Model <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="r-model"></div>
+        </div>
+        <div class="field">
+          <label for="r-serial">Serial number <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="r-serial"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="r-defect">Defect / work done <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="r-defect" placeholder="Compressor replaced under warranty"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-repaired">Repair date <span class="hint">drives the GST credit-note limit</span></label>
+          <div class="inp"><input type="date" id="r-repaired" required></div>
+        </div>
+        <div class="field">
+          <label for="r-regime">Tax regime</label>
+          <select id="r-regime">
+            <option value="IN-GST">India — GST</option>
+            <option value="PH">Philippines</option>
+            <option value="other">Other / none</option>
+          </select>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="r-labour">Labour claimed</label>
+          <div class="inp"><input type="text" id="r-labour" inputmode="decimal" placeholder="800"></div>
+        </div>
+        <div class="field">
+          <label for="r-parts">Parts claimed</label>
+          <div class="inp"><input type="text" id="r-parts" inputmode="decimal" placeholder="4,200"></div>
+        </div>
+        <div class="field">
+          <label for="r-currency">Currency</label>
+          <div class="inp"><input type="text" id="r-currency" maxlength="8" placeholder="INR"></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="r-returnable"><input type="checkbox" id="r-returnable"> A defective part must be returned to the distributor (core / RMA)</label>
+      </div>
+      <div class="field" id="r-partdesc-field" hidden>
+        <label for="r-partdesc">The part to return <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="r-partdesc" placeholder="Compressor, 1.5T"></div>
+      </div>
+      <div class="field">
+        <label for="r-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="r-note"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="r-submit">Log this repair</button>
+        <button class="btn ghost" type="reset">Clear the form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── record an event ───────── -->
+  <section class="card panel" id="panel-event" hidden>
+    <h2 id="event-heading">Record what happened to a claim</h2>
+    <p class="hint">As a claim moves — raised to the OEM, part sent back, the OEM settles or rejects it, a credit note issued — record each step here against the job. Every step is a new, dated ledger entry.</p>
+    <form id="event-form" autocomplete="off">
+      <input type="hidden" id="e-supersedes" value="">
+      <div class="row2">
+        <div class="field">
+          <label for="e-job">Job</label>
+          <select id="e-job"></select>
+        </div>
+        <div class="field">
+          <label for="e-type">What happened</label>
+          <select id="e-type">
+            <option value="claim-submitted">Claim raised to the OEM</option>
+            <option value="part-dispatched">Defective part dispatched back</option>
+            <option value="part-acknowledged">Distributor acknowledged the part</option>
+            <option value="settlement">OEM settled / short-paid / rejected</option>
+            <option value="credit-note">Credit note issued to the OEM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="evgroup" data-for="claim-submitted">
+        <div class="row2">
+          <div class="field">
+            <label for="e-claimid">OEM claim ID</label>
+            <div class="inp"><input type="text" id="e-claimid" placeholder="WRN-88213"></div>
+          </div>
+          <div class="field">
+            <label for="e-submitted">Submitted on</label>
+            <div class="inp"><input type="date" id="e-submitted"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="evgroup" data-for="part-dispatched" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="e-dispatchref">Dispatch / RMA reference</label>
+            <div class="inp"><input type="text" id="e-dispatchref" placeholder="RMA-5521 / courier AWB"></div>
+          </div>
+          <div class="field">
+            <label for="e-dispatchon">Dispatched on</label>
+            <div class="inp"><input type="date" id="e-dispatchon"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="evgroup" data-for="part-acknowledged" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="e-ackref">Distributor's acknowledgement reference</label>
+            <div class="inp"><input type="text" id="e-ackref"></div>
+          </div>
+          <div class="field">
+            <label for="e-ackon">Acknowledged on</label>
+            <div class="inp"><input type="date" id="e-ackon"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="evgroup" data-for="settlement" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="e-result">Result</label>
+            <select id="e-result">
+              <option value="settled">Settled in full</option>
+              <option value="short">Short-paid</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="e-settledamount">Amount settled <span class="hint">leave blank for a rejection</span></label>
+            <div class="inp"><input type="text" id="e-settledamount" inputmode="decimal"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="e-settledon">Settled on</label>
+            <div class="inp"><input type="date" id="e-settledon"></div>
+          </div>
+          <div class="field">
+            <label for="e-oemref">OEM settlement reference <span class="hint">optional</span></label>
+            <div class="inp"><input type="text" id="e-oemref"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="evgroup" data-for="credit-note" hidden>
+        <p class="hint">A credit note you issue to the OEM to reduce your earlier invoice to the amount actually recovered. For an Indian GST job, declaring it by the 30 November limit is what lets you reduce the GST on the part you were not paid for.</p>
+        <div class="row2">
+          <div class="field">
+            <label for="e-cnno">Credit note number</label>
+            <div class="inp"><input type="text" id="e-cnno"></div>
+          </div>
+          <div class="field">
+            <label for="e-cndate">Credit note date</label>
+            <div class="inp"><input type="date" id="e-cndate"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="e-cnamount">Credit note amount</label>
+          <div class="inp"><input type="text" id="e-cnamount" inputmode="decimal"></div>
+        </div>
+        <div class="toggles">
+          <label for="e-cngst"><input type="checkbox" id="e-cngst"> This is a GST credit note</label>
+          <label for="e-cnreversed"><input type="checkbox" id="e-cnreversed"> The OEM has reversed the matching input tax credit</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="e-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="e-note"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="e-submit">Record it</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── the ledger ───────── -->
+  <section class="card panel" id="panel-ledger" hidden>
+    <h2>The append-only ledger</h2>
+    <p class="hint">Every event, in the order it was recorded, chained with a SHA-256 hash of the one before it. Nothing here is edited in place: a mistake is fixed by a Correct, which appends a new entry that supersedes the old one — the original stays visible, struck through.</p>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="verify-run">Check the ledger is intact</button>
+      <a class="btn ghost" id="ledger-export" href="api/ledger.csv" download="warranty-ledger.csv">Download the ledger</a>
+    </div>
+    <div id="verify-answer"></div>
+    <div id="ledger-body"></div>
+    <p class="empty" id="ledger-empty" hidden>Nothing recorded yet.</p>
+  </section>
+
+  <!-- ───────── settings and data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Settings and data</h2>
+
+    <h3 class="sub">Your service centre</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="b-name">Name</label>
+        <div class="inp"><input type="text" id="b-name"></div>
+      </div>
+      <div class="field">
+        <label for="b-locality">City / locality</label>
+        <div class="inp"><input type="text" id="b-locality"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="b-gstin">GSTIN <span class="hint">optional; kept local, never put in a log line or a filename</span></label>
+      <div class="inp"><input type="text" id="b-gstin" maxlength="20"></div>
+    </div>
+
+    <h3 class="sub">Settings</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="p-ageing">Ageing threshold <span class="hint">days</span></label>
+        <div class="inp has-suf"><input type="number" id="p-ageing" min="1" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="p-currency">Default currency</label>
+        <div class="inp"><input type="text" id="p-currency" maxlength="8"></div>
+      </div>
+      <div class="field">
+        <label for="p-regime">Default tax regime</label>
+        <select id="p-regime">
+          <option value="IN-GST">India — GST</option>
+          <option value="PH">Philippines</option>
+          <option value="other">Other / none</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint">A claim that the OEM has not answered within the ageing threshold moves onto the worklist as "ageing". This is this tool's own convention for when to chase, not a figure any OEM publishes — set it to match your OEMs' real reimbursement cycles. Changing it re-judges which claims are ageing; it never changes any money a claim is owed.</p>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save settings</button>
+    </div>
+
+    <h3 class="sub">Export</h3>
+    <p class="hint">The worklist and the whole ledger each download as a CSV in this tool's own columns — a plain spreadsheet for your own working and backup, not a prescribed OEM or statutory form. Check any figure against the OEM's own portal before acting on it.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/worklist.csv" download="warranty-worklist.csv">Worklist CSV</a>
+      <a class="btn ghost" href="api/ledger.csv" download="warranty-ledger.csv">Ledger CSV</a>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file, written with owner-only permissions and written atomically so an interrupted save cannot corrupt it. Back it up by copying that file. Nothing leaves this machine: no account, no telemetry, no connection to any OEM or government portal.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">The GST credit-note rule, in short</h3>
+    <p class="hint">When the OEM pays you less than you claimed, you can issue a GST credit note to reduce the GST on the amount you were not paid — but only up to <strong>30 November following the end of the financial year of the repair</strong>, or the date you file that year's annual return if earlier (<strong>CGST section 34(2)</strong>). Since <strong>1 November 2026</strong>, you cannot reduce your GST until the OEM, as a registered buyer, reverses the matching input tax credit (CGST section 34 read with section 15(3)(b), Notification 03/2026-CT). This tool flags the limit and the reversal; it does not compute any GST rate, which is yours to set with your accountant.</p>
+    <pre tabindex="0">GST portal   https://www.gst.gov.in
+CGST s.34    https://taxinformation.cbic.gov.in/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your ledger stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

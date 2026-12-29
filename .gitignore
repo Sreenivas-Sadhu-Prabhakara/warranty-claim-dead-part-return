@@ -1,0 +1,19 @@
+# the built binary
+/warranty-claim-dead-part-return
+/warranty-claim-dead-part-return.exe
+
+# the ledger — these are a service centre's warranty claims and money, never commit them
+*-data.json
+*-data.json.tmp-*
+*-worklist.csv
+*-ledger.csv
+
+# build + temp
+/.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

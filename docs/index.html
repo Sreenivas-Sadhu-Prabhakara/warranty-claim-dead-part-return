@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Warranty Claim &amp; Dead-Part Return Reconciler · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for authorized service centres: log every in-warranty repair, match each OEM settlement and credit note against what you claimed, track the defective cores you owe the distributor, and put short-paid, rejected, ageing and unclaimed jobs on one recovery worklist. Runs offline; data stays on your machine.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Warranty Reconciler <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Field service · appliance, electronics &amp; HVAC · India and the Philippines</p>
+    <h1>Warranty claim and dead-part return reconciler</h1>
+    <p class="lede">An authorized service centre fronts the labour and parts on in-warranty jobs and waits months for the OEM to pay. Some claims come back short, some are rejected, some are never answered — and the defective parts owed back to the distributor go untracked. This logs every job, matches each OEM settlement and credit note against what was claimed, and puts the money still to recover on one worklist.</p>
+    <div class="who">
+      <span class="pill">Authorized service centres doing OEM in-warranty repairs</span>
+      <span class="pill reg">CGST s.34 credit notes · OEM warranty RMA</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>It is a ledger of warranty claims and the money and parts that move with them. For each in-warranty repair you log what you are claiming from the OEM — labour and parts, the model and serial, the repair date. As the claim moves you record each step: the claim raised with its OEM claim ID, the defective part dispatched back as a core or RMA, the distributor's acknowledgement, the OEM's settlement, and any credit note you issue. From those events the tool reconciles every job and tells you, in one list, where your cash is stuck.</p>
+
+    <p><strong>It reconciles each claim.</strong> Claimed against settled, to the paise. A claim settled for the exact amount reconciles to zero; a claim paid less shows the shortfall; a rejected claim puts the whole amount back on the table. Every amount is an exact integer number of paise or centavos — never a binary float — so a reconciliation is never a rounding artefact.</p>
+
+    <p><strong>It surfaces what is at risk.</strong> The recovery worklist, worst first: rejected and short-paid claims, claims the OEM has not answered within your ageing threshold, and — the one most easily forgotten — repairs you did but never raised a claim for. An empty worklist means "nothing outstanding in this ledger", never "nothing outstanding": a repair you never entered cannot appear, and the tool says so.</p>
+
+    <p><strong>It tracks the dead part.</strong> Many warranty repairs owe the defective part back to the distributor. A claim the OEM has settled while the core sits in your store is a debit waiting to happen, and the worklist flags it as a risk, not an afterthought. Dispatched-but-not-acknowledged cores are flagged too.</p>
+
+    <p><strong>It watches the GST credit-note limit.</strong> When the OEM pays you less than you claimed, you can issue a GST credit note to reduce the GST on the amount you were not paid — but only up to a statutory date. The tool computes that date from the repair's financial year and warns when it is near or past.</p>
+
+    <h2>Who it's for</h2>
+    <p>Authorized service centres (ASCs) in <strong>India</strong> and the <strong>Philippines</strong> that do in-warranty repairs for appliance, electronics and HVAC OEMs — the operators who carry the OEM's cash-flow on their own books between the repair and the reimbursement, and who get debited for cores they cannot prove they returned.</p>
+
+    <h2>The rules it implements</h2>
+
+    <h3>GST credit notes — CGST section 34</h3>
+    <p>Under <strong>section 34 of the Central Goods and Services Tax Act, 2017</strong>, where a tax invoice has been issued and the taxable value or tax is to be reduced, the supplier may issue a credit note. To reduce its output tax against that credit note, the supplier must declare it no later than <strong>30 November following the end of the financial year in which the supply was made, or the date of furnishing the relevant annual return, whichever is earlier</strong> (section 34(2)). The Indian financial year runs 1 April to 31 March, so a repair done in May 2026 falls in FY 2026-27 and its credit-note limit is 30 November 2027; a repair done in February 2026 falls in FY 2025-26 and its limit is 30 November 2026. The tool computes this date for each Indian GST job and treats a passed limit as money lost to tax.</p>
+    <p>Section 34 was amended by the <strong>Finance Act 2026 (Notification 03/2026-CT)</strong>, effective <strong>1 November 2026</strong>: a supplier can now issue a credit note for a post-sale discount without a prior agreement, but <strong>cannot reduce its tax unless the registered buyer has reversed the matching input tax credit</strong> (read with section 15(3)(b)). So the tool tracks whether a credit note is a GST credit note and whether the OEM, as the registered buyer, has reversed the credit — and warns while it has not, because until then the reduction is not allowed.</p>
+    <p>This tool computes <strong>no GST rate</strong>. The rate on a warranty part or labour line is yours to apply with your accountant; the tool tracks the deadline and the reversal, not the tax arithmetic.</p>
+
+    <h3>The defective-part return (core / RMA)</h3>
+    <p>The duty to return a replaced defective part, and the debit for failing to, come from the <strong>OEM's own warranty and RMA terms</strong>, not from a statute — so the tool treats the return as a tracked obligation against each job and does not assert any legal rule it cannot cite. Whether a given repair owes a core back is something you mark per job.</p>
+
+    <h3>The ageing threshold</h3>
+    <p>When a claim moves onto the worklist as "ageing" is set by a threshold you choose, defaulting to 45 days. <strong>This is this tool's own convention</strong>, not a figure any OEM publishes: reimbursement cycles differ by OEM and by programme. Set it to match yours.</p>
+
+    <h2>How the ledger protects you</h2>
+    <p>The ledger is <strong>append-only</strong>. Nothing is edited in place; a mistake is fixed by appending a correction that supersedes the original, so the first entry stays visible, struck through, and the corrected one takes over. Balances and the worklist are never stored — they are computed fresh by replaying the entries every time, so a stored total can never drift from the events behind it, and a correction recorded late gives the same answer as one recorded in order.</p>
+    <p>Each entry is chained to the one before it with a <strong>SHA-256 hash</strong> of its own content and the previous hash, under a versioned canonical form. The <em>Check the ledger is intact</em> button re-walks the whole chain and, if any entry has been altered since it was recorded — a settled amount quietly reduced, say — names the exact entry where the chain breaks. The money-governing facts of a job (what was claimed, the currency, the repair date, the tax regime) all sit inside the hashed entry, so they cannot be relaxed afterwards to make a past shortfall read clean.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0"># build it once, then run the binary anywhere
+go build -o warranty-claim-dead-part-return .
+./warranty-claim-dead-part-return
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./warranty-claim-dead-part-return -addr 127.0.0.1:8137 -data ~/warranty.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>A worked example</h2>
+    <p>These numbers are made up, to show the shape — do not copy them.</p>
+    <pre tabindex="0">Repair WJ-2026-0412, Voltas AC, repaired 2026-05-10 (IN-GST)
+  claimed: labour 800 + parts 4,200          = INR 5,000.00
+  claim WRN-88213 raised to the OEM on 2026-05-15
+  OEM settles short on 2026-07-01            = INR 4,100.00
+  -> short-paid, shortfall INR 900.00 on the worklist
+  -> GST credit-note limit for FY 2026-27: 30 November 2027
+  -> the compressor core: marked returnable, not yet dispatched
+     -> "the distributor is owed this core" risk, because the claim is settled</pre>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Claim reconciliation</h3><p>Claimed against settled to the paise, with the shortfall on a short-paid claim and the whole amount on a rejected one. Exact integer money, never a float.</p></div>
+      <div class="feat"><h3>Recovery worklist</h3><p>Rejected, short-paid, ageing and unclaimed jobs, worst first, each showing the rule or obligation behind it. An empty list says "nothing in this ledger", never "all clear".</p></div>
+      <div class="feat"><h3>Dead-part tracking</h3><p>The core owed back to the distributor as a first-class axis: a settled claim with the part still in your store is flagged as a liability, not left silent.</p></div>
+      <div class="feat"><h3>GST credit-note limit</h3><p>The 30 November section 34 deadline computed per job from its financial year, with the 1 November 2026 buyer-reversal rule tracked. No GST rate is invented.</p></div>
+      <div class="feat"><h3>Append-only, hash-chained</h3><p>No edit, no delete, no back-dating. Corrections supersede visibly; a verify pass re-walks the SHA-256 chain and names any altered entry.</p></div>
+      <div class="feat"><h3>Spreadsheet out</h3><p>The worklist and the whole ledger each export as a CSV in this tool's own columns — for your own working and backup, not a prescribed OEM or statutory form.</p></div>
+    </div>
+
+    <h2>Scope and accuracy — what it does NOT do</h2>
+    <div class="note">
+      <p><strong>It knows only what you log.</strong> A repair you never entered, or a settlement you never recorded, cannot appear on the worklist. The list is a reconciliation of your own records, not of the OEM's portal.</p>
+      <p><strong>It is not an OEM claim portal and submits nothing.</strong> It does not file claims, upload cores, or contact any OEM or government system. There is no outbound network call of any kind — no account, no telemetry, no update check. The claim IDs and credit-note numbers you enter are for your own matching; check every figure against the OEM's own portal before acting on it.</p>
+      <p><strong>Its exports are this tool's own layout.</strong> The worklist and ledger CSVs use columns this tool chose, not a prescribed statutory form or an OEM's claim-upload format. Map them to whatever your OEM requires before filing.</p>
+      <p><strong>It computes no tax rate and asserts no OEM rule.</strong> The GST credit-note deadline is computed from section 34 and the repair date; the GST rate, the annual-return filing date (which can make the limit earlier), and every OEM warranty and RMA term are yours to confirm. Philippine VAT rules on warranty replacements were not checked and no Philippine tax deadline is computed. The ageing threshold is this tool's own convention.</p>
+      <p>Confirm every deadline, rate and OEM term with the authority or the OEM named before you act on anything here.</p>
+    </div>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your jobs, claims, settlements, credit notes and settings. It is written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had, and a file that is empty or unreadable is refused loudly rather than opened as a fresh, empty ledger. Back it up by copying that one file. Any GSTIN you enter stays in that file and never appears in a log line or an export filename.</p>
+
+    <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>, free and open-source tools for micro and small businesses in India and the Philippines.</p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
